@@ -1,33 +1,37 @@
-# Contribuindo para o Projeto
+# Contributing to the Project
 
-Obrigado por considerar contribuir para este projeto! Abaixo estão algumas diretrizes para ajudar você a começar.
+Thanks for considering contributing to this project! Below are a few guidelines to help you get started.
 
-## Como Contribuir
+## How to Contribute
 
-### Reportando Problemas
+### Reporting Issues
 
-Se você encontrar um bug ou tiver uma sugestão de melhoria, por favor, abra uma issue no repositório. Certifique-se de incluir o máximo de detalhes possível, incluindo passos para reproduzir o problema, se aplicável.
+If you find a bug or have a suggestion, please open an issue in the repository. Include as much detail as possible, such as the steps to reproduce the problem.
 
-### Enviando Pull Requests
+### Sending Pull Requests
 
-1. **Fork o repositório**: Clique no botão "Fork" no topo da página do repositório.
-2. **Clone o seu fork**:
+1. **Fork the repository**: Click the "Fork" button at the top of the repository page.
+2. **Clone your fork**:
     ```sh
     git clone https://github.com/Tech-Preta/kubecarga.git
     cd kubecarga
     ```
-3. **Crie uma branch para a sua feature ou correção**:
+3. **Create a branch for your feature or fix**:
     ```sh
-    git checkout -b minha-feature
+    git checkout -b my-feature
     ```
-4. **Faça as suas mudanças**: Adicione ou modifique o código conforme necessário.
-5. **Adicione testes**: Certifique-se de que suas mudanças estão cobertas por testes.
-6. **Commit suas mudanças**:
+4. **Make your changes**: Add or modify the code as needed.
+5. **Add tests**: Make sure your changes are covered by tests. `make test` runs them.
+6. **Commit your changes**:
     ```sh
-    git commit -m "Descrição das minhas mudanças"
+    git commit -m "Description of my changes"
     ```
-7. **Envie a sua branch**:
+7. **Push your branch**:
     ```sh
-    git push origin minha-feature
+    git push origin my-feature
     ```
-8. **Abra um Pull Request**: Vá até a página do repositório original e clique em "New Pull Request". Compare a sua branch com a branch `main` do repositório original e envie o Pull Request.
+8. **Open a Pull Request**: Go to the original repository page and click "New Pull Request". Compare your branch with the `main` branch of the original repository and send the Pull Request.
+
+## Code and Content
+
+The code, comments, documentation, commit messages and pull requests of this project are written in English.

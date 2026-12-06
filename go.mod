@@ -1,4 +1,4 @@
-module kube-carga.go
+module github.com/Tech-Preta/kubecarga
 
 go 1.26.0
 

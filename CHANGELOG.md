@@ -20,6 +20,31 @@ straightforward as possible.
 ### Breaking Changes
 -->
 
+## [Unreleased]
+
+### Added
+- Flags for namespace, image, replicas, interval, count, duration, prefix, QPS, burst, `-cleanup` and `-dry-run`.
+- `kubecarga.io/run` label on every deployment, holding the run id.
+- Cleanup of the run's deployments on exit, including on `Ctrl-C`.
+- Tests with the `client-go` fake clientset.
+- `deploy/rbac.yaml` for in-cluster mode.
+
+### Changed
+- Module renamed to `github.com/Tech-Preta/kubecarga`.
+- Binary, Dockerfile, Makefile and CI use `kubecarga`, without the hyphen.
+- `client-go` now uses configurable QPS and burst instead of the 5/10 default.
+- CI uses the Go version from `go.mod`, runs `go vet` and `go test`, and no longer changes dependencies.
+- Code, comments and project documentation are in English.
+
+### Fixed
+- Repeated names after 100 deployments, which made every creation fail with `AlreadyExists`.
+- Cleanup by a generic label (`app: test`) that could hit someone else's deployments.
+- Dockerfile that did not build: `golang:1.19` with a `go.mod` requiring Go 1.26.
+- README with an invalid `go mod init` step, an unclosed code block and references to line numbers.
+
+### Breaking Changes
+- The binary changed from `kube-carga` to `kubecarga`.
+
 ## [1.1.0] - 2025-01-22
 
 ### Added

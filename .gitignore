@@ -21,3 +21,7 @@
 go.work
 # Added by goreleaser init:
 dist/
+
+# Local binary (make build)
+/kubecarga
+/kube-carga

@@ -1,92 +1,98 @@
-# Teste de Carga em Clusters Kubernetes
+# Kubernetes cluster load testing
 
-Este é um exemplo de teste de carga em Go para clusters Kubernetes. O teste cria deployments de forma contínua em intervalos regulares para simular carga no cluster.
+`kubecarga` creates deployments at a regular interval to put load on a Kubernetes cluster. Everything a run creates carries the run id as a label, so it can be cleaned up without touching what belongs to someone else.
 
-## Pré-requisitos
+## Requirements
 
-- Go instalado na máquina local
-- Acesso a um cluster Kubernetes (local ou remoto)
-- Configuração do Kubernetes (`kubectl`) ou arquivo `kubeconfig` para autenticação e autorização
+- Go 1.26 or newer
+- Access to a Kubernetes cluster and a `kubeconfig`, or running inside the cluster with a ServiceAccount
 
-## O que o código faz
+## How it works
 
-O código cria deployments no cluster Kubernetes em intervalos regulares. No exemplo fornecido, ele cria deployments usando a imagem `nginx`, mas pode ser adaptado para outras imagens e tipos de recursos do Kubernetes.
+Each iteration creates a `kubecarga-<run>-<sequence>` deployment in the chosen namespace, with the image, replicas and interval you pass as flags. The objects carry these labels:
 
-## Pontos de atenção
+| Label | Value |
+|---|---|
+| `app` | `kubecarga` |
+| `app.kubernetes.io/managed-by` | `kubecarga` |
+| `kubecarga.io/run` | Run id (`time-pid`) |
 
-- Caso não seja setado no momento da execução o caminho do KUBECONFIG ele herdará das variáveis de ambiente.
+The `kubecarga.io/run` label is what allows deleting only the deployments of that run. With `-cleanup` (the default) they are removed at the end, including on `Ctrl-C`.
 
-- O teste é para criação de deployments, caso deseje mudar o Namespace, Name, Imagem e etc realize a alteração entre as linhas 67-89.
+## Flags
 
-### Clone este repositório
+| Flag | Default | |
+|---|---|---|
+| `-kubeconfig` | `$KUBECONFIG`, else in-cluster | Kubeconfig path |
+| `-namespace` | `default` | Namespace for the deployments |
+| `-image` | `nginx` | Container image |
+| `-replicas` | `1` | Replicas per deployment |
+| `-interval` | `5s` | Time between two deployments |
+| `-count` | `0` | Number of deployments (0: until stopped) |
+| `-duration` | `0` | How long to run (0: until stopped) |
+| `-prefix` | `kubecarga` | Deployment name prefix |
+| `-qps` | `20` | client-go requests per second |
+| `-burst` | `40` | client-go burst |
+| `-cleanup` | `true` | Delete this run's deployments on exit |
+| `-dry-run` | `false` | The API server validates without creating |
+
+`client-go` uses 5 requests per second and a burst of 10 by default. That would cap the test well before the cluster feels the load, so `-qps` and `-burst` exist and are printed at the start of the run.
+
+## Running it
 
 ```bash
 git clone https://github.com/Tech-Preta/kubecarga.git
 cd kubecarga
+make build
+./kubecarga -kubeconfig ~/.kube/config -count 50 -interval 1s
 ```
 
-### Inicialize o módulo Go
-
-Execute o seguinte comando para inicializar um novo módulo Go:
+To put load on the control plane for 10 minutes and leave nothing behind:
 
 ```bash
-go mod init
+./kubecarga -kubeconfig ~/.kube/config -duration 10m -interval 500ms -namespace load
 ```
 
-### Instalação das dependências
-
-Para instalar as dependências necessárias, execute os seguintes comandos:
+To see what would be created, without creating it:
 
 ```bash
-go get k8s.io/client-go/kubernetes
-go get k8s.io/client-go/rest
-go get k8s.io/client-go/tools/clientcmd
+./kubecarga -kubeconfig ~/.kube/config -count 5 -dry-run
 ```
 
-Esses comandos irão baixar e instalar os pacotes e suas dependências, e também atualizarão os arquivos go.mod e go.sum.
+### Inside the cluster
 
-### Construindo o projeto
-
-Agora que temos todas as dependências instaladas, podemos criar o executável para isso utilize o comando abaixo:
+The in-cluster mode is used when `-kubeconfig` and `KUBECONFIG` are empty. It needs a ServiceAccount with permission on `apps/deployments`:
 
 ```bash
-go build -o kube-carga .
+kubectl apply -f deploy/rbac.yaml
 ```
 
-Isso irá compilar o código e criar o executável no diretório atual.
+The image can be built with `docker build -t kubecarga .` and run as a Job that uses that ServiceAccount.
 
-### Como executar
+## Cleanup
 
-Finalmente podemos executar a nossa aplicação com o comando abaixo:
+- On exit, with `-cleanup`, the tool deletes the deployments of the run by the `kubecarga.io/run` label.
+- `Ctrl-C` also cleans up.
+- If the run is killed with `SIGKILL` or the cluster becomes unreachable, delete them by hand:
 
 ```bash
-sudo chmod +x kube-carga
-./kube-carga -kubeconfig /caminho/para/seu/kubeconfig
+kubectl delete deployments -n <namespace> -l kubecarga.io/run=<run>
+```
 
+## Known limits
 
-## Próximas Funcionalidades
+- It measures deployment creation on the API server, not the time until pods are ready. A `Create` returns once the object is written, in milliseconds.
+- The pods declare no `requests`/`limits`, so they are trivial to schedule: the load goes to the control plane, not to the nodes. To stress the nodes, use an image with real consumption and declare its resources.
+- A run interrupted by a network failure may leave deployments behind; the label-based cleanup solves it.
 
-Aqui estão algumas funcionalidades que podem ser adicionadas no futuro:
+## Tests
 
-### Limpeza dos Deployments
+```bash
+make test
+```
 
-Adicionar uma funcionalidade para limpar os deployments criados pelo `kube-carga` no cluster após a execução do teste de carga.
+The tests use the `client-go` fake clientset and need no cluster: unique names, run labels, `-count` and a cleanup that leaves another run untouched.
 
-#### Tarefas:
+## Contact
 
-- [ ] Implementar a lógica para deletar os deployments após a conclusão do teste.
-- [ ] Adicionar suporte para exclusão de outros recursos criados durante o teste, como Services e Pods.
-
-### Verificação do Tempo de Implantação
-
-Adicionar uma funcionalidade para verificar quanto tempo cada deployment demora para ser implantado no cluster.
-
-#### Tarefas:
-
-- [ ] Registrar o tempo de início da criação de cada deployment.
-- [ ] Registrar o tempo de conclusão da criação de cada deployment.
-- [ ] Calcular e registrar a diferença de tempo entre o início e a conclusão da implantação de cada deployment.
-
-## Contato
 - contato@nataliagranato.xyz
-
