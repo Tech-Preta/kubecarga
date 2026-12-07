@@ -1,42 +1,41 @@
-# Política de Segurança
+# Security Policy
 
-## Versões Suportadas
+## Supported Versions
 
-| Versão  | Suporte          |
-| ------- | ---------------- |
-| 0.0.0  | :white_check_mark: |
+| Version | Supported |
+| ------- | --------- |
+| 0.0.0   | :white_check_mark: |
 
-## Reportando Vulnerabilidades
+## Reporting a Vulnerability
 
-Agradecemos seu interesse em ajudar a manter nosso projeto seguro. Se você descobrir uma vulnerabilidade de segurança, por favor:
+Thanks for helping keep this project safe. If you find a security vulnerability, please:
 
-1. **Não crie uma Issue pública** - Vulnerabilidades de segurança não devem ser discutidas publicamente
-2. **Envie um e-mail** para [contato@nataliagranato.xyz]
-3. **Inclua detalhes**:
-   - Descrição clara da vulnerabilidade
-   - Passos para reproduzir
-   - Versão afetada
-   - Possível impacto
+1. **Do not open a public issue** — security vulnerabilities must not be discussed in public
+2. **Send an email** to `contato@nataliagranato.xyz`
+3. **Include details**:
+   - A clear description of the vulnerability
+   - Steps to reproduce it
+   - The affected version
+   - The possible impact
 
-### O que esperar
+### What to expect
 
-Após reportar uma vulnerabilidade:
+After you report a vulnerability:
 
-- Confirmação de recebimento em até 48 horas
-- Avaliação inicial em até 7 dias
-- Atualizações regulares sobre o progresso
-- Crédito adequado quando a vulnerabilidade for corrigida
+- A confirmation of receipt within 48 hours
+- An initial assessment within 7 days
+- Regular updates on the progress
+- Proper credit once the vulnerability is fixed
 
-## Práticas de Segurança
+## Security Practices
 
-Este projeto segue as seguintes práticas:
+This project follows these practices:
 
-- 🔒 Code Review obrigatório para todas as alterações
-- 🔄 Atualizações automáticas via Dependabot
-- 🛡️ Análise de código com CodeQL
+- 🔒 Code review required for every change
+- 🔄 Automatic updates through Dependabot
+- 🛡️ Code analysis with CodeQL
 
-
-## Ferramentas de Segurança
+## Security Tools
 
 - GitHub Advanced Security
 - Dependabot

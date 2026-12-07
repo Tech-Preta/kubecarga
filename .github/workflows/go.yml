@@ -1,6 +1,6 @@
 name: Go build and test
 
-on: [push]
+on: [push, pull_request]
 
 permissions:
   contents: read
@@ -8,26 +8,19 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        go-version: ["1.21.x"]
 
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Go ${{ matrix.go-version }}
-        uses: actions/setup-go@v4
+      - name: Setup Go
+        uses: actions/setup-go@v5
         with:
-          go-version: ${{ matrix.go-version }}
-      # You can test your matrix by printing the current Go version
+          go-version-file: go.mod
+          cache: true
       - name: Display Go version
         run: go version
-      - name: Run go mod tidy
-        run: go mod tidy
-      - name: Install dependencies
-        run: go get k8s.io/client-go/kubernetes
-      - name: Install dependencies
-        run: go get k8s.io/client-go/rest
-      - name: Install dependencies
-        run: go get k8s.io/client-go/tools/clientcmd
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test ./...
       - name: Build
         run: go build -o kubecarga .

@@ -1,21 +1,24 @@
-# Nome do binário
-BINARY = kube-carga
+# Binary name
+BINARY = kubecarga
 
-# Diretório de origem
+# Source directory
 SRC_DIR = .
 
-# Variáveis do Go
-GO_FILES = $(shell find $(SRC_DIR) -name '*.go')
-GO_MOD = go.mod
-
-# Comandos
-.PHONY: all build clean run
+.PHONY: all build clean run test vet
 
 all: build
 
-build: $(GO_FILES) $(GO_MOD)
+build:
 	@echo ">> Building the binary..."
-	@go build -o $(BINARY) $(SRC_DIR)
+	@go build -trimpath -o $(BINARY) $(SRC_DIR)
+
+test:
+	@echo ">> Running the tests..."
+	@go test ./...
+
+vet:
+	@echo ">> Running go vet..."
+	@go vet ./...
 
 clean:
 	@echo ">> Cleaning the binary..."
@@ -23,4 +26,4 @@ clean:
 
 run: build
 	@echo ">> Running the application..."
-	@./$(BINARY) -kubeconfig ~/.kube/config
+	@./$(BINARY) -kubeconfig $${KUBECONFIG:-$$HOME/.kube/config}
